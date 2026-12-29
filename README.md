@@ -1,46 +1,54 @@
-# K-Means Clustering on Breast Cancer Dataset
+# K-Means Clustering on Wisconsin Breast Cancer Dataset
 
 <p>
-  <img src="https://img.shields.io/badge/Python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/scikit--learn-KMeans-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn" />
-  <img src="https://img.shields.io/badge/Analysis-Unsupervised_ML-0f172a?style=flat-square" alt="Unsupervised ML" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/scikit--learn-KMeans_%2B_PCA-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn" />
+  <img src="https://img.shields.io/badge/Methodology-Leak--Free_Unsupervised-16a34a?style=flat-square" alt="Leak-Free" />
 </p>
 
-University Machine Learning group project applying **K-Means clustering** (`scikit-learn`) to the Breast Cancer dataset (`breast_cancer.csv`) to group cytological samples into benign (*iyi huylu*) and malignant (*kötü huylu*) clusters and evaluate clustering performance against ground-truth labels.
+Modular, reproducible **K-Means clustering** analysis on the UCI Wisconsin Breast Cancer dataset (`683` samples, `9` cytological features), refactored into a typed Python package with automated unit tests, headless plot generation, and GitHub Actions CI.
 
-## Overview
+## Key Engineering Highlights
 
-- **Features Analyzed**: `Clump Thickness`, `Uniformity of Cell Size`, `Uniformity of Cell Shape`, `Marginal Adhesion`, `Single Epithelial Cell Size`, `Bare Nuclei`, `Bland Chromatin`, `Normal Nucleoli`, `Mitoses`, and `Class`.
-- **Pipeline**:
-  1. Loads `ntp_grup_projesi/breast_cancer.csv` with `pandas` and fits an initial 2-cluster `KMeans` model to compare per-feature cluster means.
-  2. Standardizes features via `StandardScaler` and compares `k-means++` cluster assignments against ground-truth labels on 2D scatter plots.
-  3. Measures point distances to benign/malignant centroids (`kmeans.transform`).
-  4. Sweeps `k = 2..9` using a `StandardScaler + KMeans` pipeline and evaluates **Accuracy**, **Precision**, **Recall**, and **F1 Score**.
-
-## Visual Outputs
-
-| Feature Means per Cluster | K-Means vs. Ground Truth | Evaluation Metrics |
-| :---: | :---: | :---: |
-| <img src="./ntp_grup_projesi/Figure_1.png" alt="Cluster feature means" width="280" /> | <img src="./ntp_grup_projesi/Figure_1.1.png" alt="K-Means vs actual labels" width="280" /> | <img src="./ntp_grup_projesi/Figure_1.4.png" alt="Classification metrics" width="280" /> |
+- **Strict Data-Leakage Prevention**: Explicitly separates the `9` cytological features (`FEATURE_COLUMNS`) from `Sample code number` and the target column `Class` (`2 → 0` Benign, `4 → 1` Malignant).
+- **Proper Unsupervised Evaluation**:
+  - Resolves K-Means `0/1` cluster permutation invariance via optimal label alignment before reporting **Accuracy**, **Precision**, **Recall**, and **F1 Score**.
+  - Evaluates `k = 2..9` using unsupervised **Silhouette Score**, **Davies-Bouldin Index**, **Elbow Inertia**, and **Adjusted Rand Index (ARI)**.
+- **2D PCA Projection**: Projects standardized 9D features onto the top 2 principal components (`explained_variance_ratio_`) for faithful side-by-side comparison against ground-truth labels.
+- **Headless CLI & Automated Tests**: Generates JSON metrics (`metrics.json`) and 4 high-DPI figures without blocking GUI windows; verified on every push with `unittest` in GitHub Actions.
 
 ## Project Structure
 
 ```text
-ntp_grup_projesi/
-├── proje.py                      # Main K-Means training, evaluation & visualization script
-├── breast_cancer.csv             # Dataset
-├── Figure_1.png ... Figure_1.4.png  # Generated matplotlib figures
-└── Proje-Sonuc-Raporu-Formu.docx # Project result report (Turkish)
+├── src/kmeans_cancer/
+│   ├── pipeline.py       # Leak-free loader, StandardScaler + KMeans, alignment & k-sweep
+│   ├── plots.py          # Headless matplotlib visualizations (PCA, Elbow, Silhouette, Metrics)
+│   └── cli.py            # CLI entrypoint (`python -m kmeans_cancer`)
+├── tests/
+│   └── test_pipeline.py  # Automated leakage, alignment, metric & plot unit tests
+├── ntp_grup_projesi/
+│   ├── breast_cancer.csv # UCI Wisconsin Breast Cancer dataset (683 rows)
+│   ├── proje.py          # Backwards-compatible runner script
+│   └── Figure_1*.png     # Archived university report figures
+├── requirements.txt
+└── pyproject.toml
 ```
 
-## How to Run
+## Quick Start
 
 ```bash
-pip install pandas numpy scikit-learn matplotlib
-cd ntp_grup_projesi
-python proje.py
+pip install -r requirements.txt
+
+# Run the full leak-free pipeline and save metrics + plots to ./outputs
+PYTHONPATH=src python -m kmeans_cancer --output-dir outputs
+
+# Or run via the legacy script path
+python ntp_grup_projesi/proje.py --output-dir outputs
+
+# Run unit tests
+python -m unittest discover -s tests -v
 ```
 
 ## License
 
-See [LICENSE](./LICENSE) for details.
+See [LICENSE](./LICENSE).
